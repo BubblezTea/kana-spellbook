@@ -1,0 +1,12 @@
+{
+  "name": "kana-spellbook",
+  "version": "1.0.0",
+  "description": "Japanese Kana & JLPT Spellcasting Card Game Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}

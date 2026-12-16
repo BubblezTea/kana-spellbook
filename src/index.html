@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kana Spellbook — 仮名魔導書</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brandCluster">
+      <span class="hankoSeal">魔</span>
+      <div class="brandTitles">
+        <span class="brandMain">Kana Spellbook</span>
+        <span class="brandSub">仮名魔導書 • Roguelike Wordcraft &amp; Sigil Battler</span>
+      </div>
+    </div>
+
+    <nav class="navTabs">
+      <button class="navBtn active" data-screen="hubScreen">Grimoire Hub</button>
+      <button class="navBtn" data-screen="deckbuilderScreen">Deckbuilder &amp; Sigils</button>
+      <button class="navBtn" data-screen="battleScreen">Yokai Expedition</button>
+      <button class="navBtn" data-screen="blitzScreen">60s Rune Blitz</button>
+      <button class="navBtn" data-screen="dojoScreen">Calligraphy Dojo</button>
+    </nav>
+
+    <div class="windowActions">
+      <button id="toggleBounceBtn" class="iconToggle active">Anti-DblClick</button>
+      <button id="toggleSoundBtn" class="iconToggle active">SFX On</button>
+      <button id="toggleVoiceBtn" class="iconToggle active">Voice On</button>
+      <div class="winControls">
+        <button id="minWinBtn" class="winBtn" aria-label="Minimize">&#8211;</button>
+        <button id="maxWinBtn" class="winBtn" aria-label="Maximize">&#9633;</button>
+        <button id="closeWinBtn" class="winBtn closeBtn" aria-label="Close">&#10005;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="screenContainer">
+    <section id="hubScreen" class="screenView active">
+      <div class="hubHero">
+        <div class="heroText">
+          <div class="eyebrowBadge">5 PLAYABLE CLASSES • 24 UNIQUE BLESSINGS • 15-STAGE 3-ACT CAMPAIGN + ENDLESS</div>
+          <h1>Craft Game-Breaking Japanese Word Combos &amp; Draw From Memory</h1>
+          <p>Choose an Onmyōji Class, stack multiplicative Sigils (<strong>Polychrome x1.5</strong>, <strong>Blueprint Copy</strong>, <strong>Ouroboros</strong>), draft full Word Combo Packs at Shrines, and push past Act III into Endless Ascension!</p>
+        </div>
+        <div class="statsStrip" id="hubStatsStrip"></div>
+      </div>
+
+      <div class="configPanel" style="margin-bottom:14px">
+        <div class="panelHeader">
+          <h2>Choose Your Onmyōji Class</h2>
+          <span class="panelHint">Each class starts with a unique Passive Power and Starter Shrine Relic</span>
+        </div>
+        <div id="classSelectorGrid" class="classSelectorGrid"></div>
+      </div>
+
+      <div class="hubConfigGrid">
+        <div class="configPanel">
+          <div class="panelHeader">
+            <h2>Quick-Load Grimoire Presets</h2>
+            <span class="panelHint">Pick a starter deck or customize every card in Deckbuilder</span>
+          </div>
+          <div id="presetGrid" class="presetGrid"></div>
+        </div>
+
+        <div class="sideColumn">
+          <div class="configPanel">
+            <div class="panelHeader">
+              <h2>Active Deck Summary</h2>
+              <button id="editDeckFromHubBtn" class="subtleBtn">Customize Deck &rarr;</button>
+            </div>
+            <div id="hubDeckSummary" class="hubDeckSummary"></div>
+          </div>
+
+          <div class="launchPanel">
+            <button id="startExpeditionBtn" class="primaryLaunchBtn">
+              <span class="launchKanji">討伐</span>
+              <span class="launchCopy">
+                <strong id="launchRunTitle">Begin 3-Act Yokai Expedition</strong>
+                <small>15 Stages + Endless Abyss • 24 Relics • Word Pack Drafting</small>
+              </span>
+            </button>
+            <div class="secondaryLaunchRow">
+              <button id="startBlitzHubBtn" class="secondaryLaunchBtn">
+                <strong>60s Rune Blitz</strong>
+                <small>Strict stroke-order speed cast</small>
+              </button>
+              <button id="openDojoHubBtn" class="secondaryLaunchBtn">
+                <strong>Calligraphy Dojo</strong>
+                <small>220+ Word Lexicon &amp; stroke practice</small>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deckbuilderScreen" class="screenView">
+      <div class="deckbuilderLayout">
+        <div class="catalogColumn">
+          <div class="panelHeader">
+            <div>
+              <h2>Kana Card &amp; Sigil Collection</h2>
+              <span class="panelHint">Every card clearly lists its Impact Style and Sigil effect — click to add (12–40 cards, max 3 copies)</span>
+            </div>
+            <div class="filterPills" id="catalogFilters">
+              <button class="filterBtn active" data-filter="all">All</button>
+              <button class="filterBtn" data-filter="hiragana">Hiragana</button>
+              <button class="filterBtn" data-filter="katakana">Katakana</button>
+              <button class="filterBtn" data-filter="diacritic">Dakuten / Ensō</button>
+              <button class="filterBtn" data-filter="sigil">With Sigil</button>
+            </div>
+          </div>
+          <div id="sigilLegendStrip" class="sigilLegendStrip"></div>
+          <div id="catalogCardGrid" class="catalogCardGrid"></div>
+        </div>
+
+        <aside class="activeDeckColumn">
+          <div class="panelHeader">
+            <div>
+              <h2 id="deckCountTitle">Your Grimoire (27 / 40)</h2>
+              <span class="panelHint">Click a card chip to remove it</span>
+            </div>
+            <button id="saveAndBattleBtn" class="padBtn primaryPadBtn">Start Expedition</button>
+          </div>
+          <div id="activeDeckList" class="activeDeckList"></div>
+          <div class="deckWordsBox">
+            <div class="deckWordsHeader">
+              <strong id="formableWordCountLabel">Formable Japanese Words (0)</strong>
+              <span>Click any word to read examples!</span>
+            </div>
+            <div id="deckWordsPreview" class="deckWordsPreview"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="battleScreen" class="screenView noScrollScreen">
+      <div class="battleLayout">
+        <div class="arenaColumn">
+          <div class="stageTopBar">
+            <div class="stageBadge" id="stageProgressLabel">Act I • Stage 1 / 15</div>
+            <div class="relicRow" id="activeRelicsBar"></div>
+            <div class="topRightMeters">
+              <div class="ghostChargePill" id="ghostChargeTopPill">🕯️ Ghost: 3 (0.5x)</div>
+              <div class="streakPill" id="streakBadge">Streak: 0</div>
+            </div>
+          </div>
+
+          <div class="combatStage" id="combatStage">
+            <canvas id="arenaVfxCanvas" class="arenaVfxCanvas"></canvas>
+
+            <div class="fighterCard playerSide" id="playerFighter">
+              <div class="avatarCrest mageCrest">
+                <svg viewBox="0 0 100 100" class="fighterSvg">
+                  <circle cx="50" cy="50" r="42" fill="rgba(244,196,114,0.12)" stroke="#f4c472" stroke-width="2.5" />
+                  <path d="M28 74 C32 54, 68 54, 72 74 Z" fill="#2b2740" stroke="#f4c472" stroke-width="2" />
+                  <circle cx="50" cy="40" r="14" fill="#f5e6cc" />
+                  <path d="M24 36 L50 14 L76 36 Z" fill="#ff5c5c" stroke="#f4c472" stroke-width="2" />
+                  <path d="M72 28 L85 68" stroke="#f4c472" stroke-width="3.5" stroke-linecap="round" />
+                  <path d="M84 65 Q89 75 81 78 Q78 70 84 65 Z" fill="#38d9a9" />
+                </svg>
+                <div class="shieldOrb hidden" id="playerShieldOrb">0</div>
+              </div>
+              <div class="fighterMeta">
+                <div class="fighterNameRow">
+                  <span class="fighterName" id="playerClassNameLabel">Wordweaver</span>
+                  <span class="jpSmall" id="playerClassJpLabel">言霊師</span>
+                </div>
+                <div class="hpTrack">
+                  <div class="hpFill playerHpFill" id="playerHpFill"></div>
+                  <span class="hpText" id="playerHpText">78 / 78</span>
+                </div>
+                <div class="statusTags" id="playerStatusTags"></div>
+              </div>
+            </div>
+
+            <div class="fxCenterZone" id="fxCenterZone">
+              <div id="liveWordWindow" class="liveWordWindow hidden">
+                <div class="wordWinBar">
+                  <span class="wordWinTag" id="liveWordTag">言霊 • WORD COMBO</span>
+                  <div class="wordWinBarRight">
+                    <span class="wordWinMult" id="liveWordMult">2.4x</span>
+                    <button id="dismissLiveWordBtn" class="wordDismissBtn" aria-label="Dismiss Word Window">&#10005;</button>
+                  </div>
+                </div>
+                <div class="wordWinRomaji" id="liveWordRomaji">SA · KU · RA</div>
+                <div class="wordWinBigMeaning" id="liveWordMeaning">Cherry Blossom</div>
+                <div class="wordWinPos" id="liveWordPos">Noun • Cultural Icon</div>
+                <button id="openWordLexiconBtn" class="wordDiveBtn">📖 Read Into Word &amp; Examples</button>
+              </div>
+
+              <div id="spellBanner" class="spellBanner"></div>
+              <div id="wispPickupLayer" class="wispPickupLayer"></div>
+            </div>
+
+            <div class="fighterCard enemySide" id="enemyFighter">
+              <div class="intentBubble" id="enemyIntentBubble">⚔️ 8 DMG</div>
+              <div class="avatarCrest yokaiCrest" id="yokaiArtBox"></div>
+              <div class="shieldOrb enemyShieldOrb hidden" id="enemyShieldOrb">0</div>
+              <div class="fighterMeta">
+                <div class="fighterNameRow">
+                  <span class="fighterName" id="enemyNameLabel">Chōchin-Obake</span>
+                  <span class="jpSmall" id="enemyJpLabel">Act I</span>
+                </div>
+                <div class="hpTrack">
+                  <div class="hpFill enemyHpFill" id="enemyHpFill"></div>
+                  <span class="hpText" id="enemyHpText">48 / 48</span>
+                </div>
+                <div class="statusTags" id="enemyStatusTags"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="handZone">
+            <div class="handToolbar">
+              <div class="manaCluster">
+                <span class="manaOrb" id="manaCountLabel">3 / 3</span>
+                <span class="manaText" id="manaSubHint">Spirit Ink (1 per Cast)</span>
+              </div>
+
+              <div class="wordHintCluster">
+                <span class="possibleWordsBadge" id="possibleWordsBadge">✨ 0 Words in Hand</span>
+                <button id="wordHintBtn" class="hintWhisperBtn">💡 Word Hint</button>
+              </div>
+
+              <div class="pileCounts">
+                <span id="drawPileCount">Draw: 20</span>
+                <span id="discardPileCount">Discard: 0</span>
+              </div>
+              <button id="endTurnBtn" class="endTurnBtn">End Turn (E)</button>
+            </div>
+
+            <div id="wordClueBar" class="wordClueBar hidden"></div>
+            <div class="cardHand" id="cardHand"></div>
+          </div>
+        </div>
+
+        <aside class="altarColumn">
+          <div class="wordTrayPanel">
+            <div class="wordTrayHeader">
+              <span class="altarCategory">SCRABBLE SPELL TRAY</span>
+              <button id="clearTrayBtn" class="subtleBtn">Clear Tray</button>
+            </div>
+            <div id="wordTraySlots" class="wordTraySlots"></div>
+            <div id="wordComboBanner" class="wordComboBanner">Select a Romaji card to draw from memory, or chain glowing cards into a Word Combo!</div>
+            <div id="traySigilBreakdown" class="traySigilBreakdown hidden"></div>
+          </div>
+
+          <div id="altarEmptyState" class="altarEmptyState">
+            <div class="emptyBrushIcon">筆</div>
+            <h3>Build a Card or Word</h3>
+            <p><strong style="color:#f4c472">Gold cards</strong> form a word in hand. Once you pick a card, <strong style="color:#38d9a9">Cyan cards</strong> show valid word links!</p>
+          </div>
+
+          <div id="altarActiveState" class="altarActiveState hidden">
+            <div class="activeRuneHintBar">
+              <span id="activeRuneInstruction">Draw Hiragana "ka" (1/1)</span>
+              <span id="strokeCounterBadge" class="strokeCounterBadge">Strokes: 0 / 3</span>
+            </div>
+
+            <div class="powerStatusRow">
+              <span id="spellPowerPreview">Power: 1.15x</span>
+              <button id="speakPromptBtn" class="audioMiniBtn">🔊 Listen (A)</button>
+            </div>
+
+            <div class="padFrame" id="battlePadFrame">
+              <svg class="resonanceRingSvg" viewBox="0 0 288 288">
+                <rect x="6" y="6" width="276" height="276" rx="22" ry="22" class="ringTrack" />
+                <rect x="6" y="6" width="276" height="276" rx="22" ry="22" class="ringProgress" id="battleRingProgress" />
+              </svg>
+              <canvas id="battleBrushCanvas" class="brushCanvas"></canvas>
+              <div id="padFeedbackToast" class="padFeedbackToast"></div>
+            </div>
+
+            <div class="padControls">
+              <button id="undoStrokeBtn" class="padBtn">Undo (Z)</button>
+              <button id="clearPadBtn" class="padBtn">Clear (C)</button>
+              <button id="ghostHintBtn" class="padBtn accentGhostBtn">🕯️ Ghost (3)</button>
+              <button id="manualCheckBtn" class="padBtn primaryPadBtn">Cast</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="blitzScreen" class="screenView">
+      <div class="blitzContainer">
+        <div class="blitzHud">
+          <div class="blitzStatBox">
+            <span class="statLabel">Time Remaining</span>
+            <strong id="blitzTimerLabel">60.0s</strong>
+          </div>
+          <div class="blitzStatBox">
+            <span class="statLabel">Score</span>
+            <strong id="blitzScoreLabel">0</strong>
+          </div>
+          <div class="blitzStatBox">
+            <span class="statLabel">Combo Multiplier</span>
+            <strong id="blitzComboLabel">x1</strong>
+          </div>
+          <div class="blitzStatBox">
+            <span class="statLabel">High Score</span>
+            <strong id="blitzBestLabel">0</strong>
+          </div>
+        </div>
+
+        <div class="blitzStageCard">
+          <div class="blitzPromptSide">
+            <span class="eyebrowBadge" id="blitzDeckTag">STRICT STROKE ORDER BLITZ</span>
+            <div class="blitzBigPrompt" id="blitzPromptText">準備</div>
+            <div class="blitzSubPrompt" id="blitzSubText">Press Start 60s Blitz to begin</div>
+            <div class="blitzBtnRow">
+              <button id="startBlitzBtn" class="primaryLaunchBtn compactBtn">Start 60s Blitz</button>
+              <button id="blitzSkipBtn" class="padBtn" disabled>Skip Rune</button>
+            </div>
+          </div>
+
+          <div class="blitzPadSide">
+            <div class="activeRuneHintBar">
+              <span>Strict Stroke Count &amp; Order</span>
+              <span id="blitzStrokeBadge" class="strokeCounterBadge">Strokes: 0 / 1</span>
+            </div>
+            <div class="padFrame" id="blitzPadFrame">
+              <canvas id="blitzBrushCanvas" class="brushCanvas"></canvas>
+              <div id="blitzFeedbackToast" class="padFeedbackToast"></div>
+            </div>
+            <div class="padControls">
+              <button id="blitzClearBtn" class="padBtn">Clear (Right-Click)</button>
+              <button id="blitzSubmitBtn" class="padBtn primaryPadBtn">Check (Space)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dojoScreen" class="screenView">
+      <div class="dojoLayout">
+        <div class="dojoCatalog">
+          <div class="dojoTabs">
+            <button class="dojoTabBtn active" data-dojotab="hiragana">Hiragana (71)</button>
+            <button class="dojoTabBtn" data-dojotab="katakana">Katakana (70)</button>
+            <button class="dojoTabBtn" data-dojotab="words">Combo Word Lexicon (220+)</button>
+          </div>
+          <div class="masteryLegend">
+            <span><i class="dot unseen"></i>Unseen</span>
+            <span><i class="dot apprentice"></i>Apprentice</span>
+            <span><i class="dot adept"></i>Adept</span>
+            <span><i class="dot mastered"></i>Mastered</span>
+          </div>
+          <div id="dojoGrid" class="dojoGrid"></div>
+        </div>
+
+        <div class="dojoPracticeCard">
+          <div class="dojoTargetHeader">
+            <div>
+              <div class="dojoBigGlyph" id="dojoTargetGlyph">あ</div>
+              <div class="dojoRomaji" id="dojoTargetInfo">Hiragana "a"</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="dojoOpenLexiconBtn" class="wordDiveBtn compactDive hidden">📖 Examples</button>
+              <button id="dojoSpeakBtn" class="audioCircleBtn">🔊</button>
+            </div>
+          </div>
+          <div class="runeStepper" id="dojoRuneStepper"></div>
+          <div class="activeRuneHintBar" style="width:100%">
+            <span>Numbered Stroke Order</span>
+            <span id="dojoStrokeBadge" class="strokeCounterBadge">Strokes: 0 / 3</span>
+          </div>
+          <div class="padFrame" id="dojoPadFrame">
+            <canvas id="dojoBrushCanvas" class="brushCanvas"></canvas>
+            <div id="dojoFeedbackToast" class="padFeedbackToast"></div>
+          </div>
+          <div class="dojoAccuracyRow" id="dojoAccuracyLabel">Follow numbered markers 1 &rarr; N in proper Japanese stroke order.</div>
+          <div class="padControls">
+            <button id="dojoClearBtn" class="padBtn">Clear</button>
+            <button id="dojoGhostToggleBtn" class="padBtn accentGhostBtn active">Numbered Guide: On</button>
+            <button id="dojoCheckBtn" class="padBtn primaryPadBtn">Evaluate</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="arcaneInspector" class="arcaneInspector hidden"></div>
+
+  <div id="wordLexiconWindow" class="lexiconWindow hidden">
+    <div class="lexiconTitlebar" id="lexiconDragBar">
+      <div class="lexiconBarLeft">
+        <span class="lexiconRotatingSeal">言</span>
+        <strong>Kotodama Word Grimoire • Deep Dive</strong>
+      </div>
+      <button id="closeLexiconBtn" class="lexiconCloseBtn">&#10005;</button>
+    </div>
+    <div class="lexiconBody">
+      <div class="lexiconHeroBox">
+        <div>
+          <div class="lexiconPosBadge" id="lexPosBadge">Phrase / Greeting</div>
+          <div class="lexiconHugeMeaning" id="lexHugeMeaning">Hello / Good Day</div>
+          <div class="lexiconScriptLine" id="lexScriptLine">KO · N · NI · CHI · HA</div>
+        </div>
+        <button id="lexSpeakWordBtn" class="lexAudioBigBtn">🔊 Pronounce</button>
+      </div>
+
+      <div class="lexiconSection">
+        <div class="lexSectionLabel">READING &amp; USAGE INSIGHT</div>
+        <p id="lexNoteText" class="lexNoteText"></p>
+      </div>
+
+      <div class="lexiconSection">
+        <div class="lexSectionLabel">EXAMPLE SENTENCES IN CONTEXT</div>
+        <div id="lexExamplesList" class="lexExamplesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="shrineModal" class="modalOverlay hidden">
+    <div class="modalBox extraWideModal">
+      <div class="shrineTopHeader">
+        <div>
+          <div class="eyebrowBadge" id="shrineStageClearedBadge">STAGE CLEARED • 神秘の祭壇</div>
+          <h2>Shrine of Kotodama — Upgrade Your Build</h2>
+          <p style="margin-bottom:0">Take your time! Pick a Blessing, claim a synergistic Word Pack, infuse Sigils, or thin your deck — nothing advances until you click <strong>Continue</strong>.</p>
+        </div>
+        <div class="shrineFooterRight">
+          <div id="shrineClaimChecklist" class="shrineChecklist">Blessing: Unpicked • Word Pack: Unpicked</div>
+          <button id="shrineContinueBtn" class="primaryLaunchBtn compactBtn">Continue to Next Fight &rarr;</button>
+        </div>
+      </div>
+
+      <div class="rewardSplitGrid">
+        <div class="rewardSubPanel">
+          <h3>1. Choose 1 of 4 Shrine Blessings</h3>
+          <div id="blessingChoices" class="blessingGridFour"></div>
+        </div>
+
+        <div class="rewardSubPanel">
+          <h3>2. Claim 1 Synergistic Word Pack (Adds Missing Letters &amp; Upgrades Existing Copies!)</h3>
+          <div id="cardDraftChoices" class="wordPackRow"></div>
+
+          <div class="shrineBottomTools">
+            <div class="sigilTransferBox">
+              <div class="transferHeader">🗿 Mysterious Sigil Stones (Sacrifice Donor &rarr; Infuse Host)</div>
+              <div class="stonePickerColumns">
+                <div>
+                  <div class="stoneColLabel">Donor (Has Sigil)</div>
+                  <div id="donorChipList" class="stoneChipGrid"></div>
+                </div>
+                <div>
+                  <div class="stoneColLabel">Host Card (+2 ATK)</div>
+                  <div id="hostChipList" class="stoneChipGrid"></div>
+                </div>
+              </div>
+              <div class="stoneFooterRow">
+                <small id="sigilTransferStatus" class="transferNote">Pick Donor &amp; Host above.</small>
+                <button id="performSigilTransferBtn" class="padBtn primaryPadBtn">Infuse Sigil</button>
+              </div>
+            </div>
+
+            <div class="purgeCardBox">
+              <div class="transferHeader" style="color:#ffa94d">🔥 Bonfire Purge (Thin 1 Card for Consistency)</div>
+              <div id="purgeChipList" class="stoneChipGrid"></div>
+              <small id="purgeStatusLabel" class="transferNote" style="margin-top:6px;display:block">Click any card above to permanently remove it (1 per Shrine).</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="runEndModal" class="modalOverlay hidden">
+    <div class="modalBox centeredModal">
+      <div class="runEndSeal" id="runEndSeal">勝</div>
+      <h2 id="runEndTitle">Expedition Complete!</h2>
+      <p id="runEndSummary"></p>
+      <div class="modalActionRow" style="flex-wrap:wrap">
+        <button id="enterEndlessBtn" class="primaryLaunchBtn compactBtn hidden" style="background:linear-gradient(135deg,#da77f2,#9c36b5);color:#fff">🔥 Enter Endless Abyss (Stage 16+)</button>
+        <button id="playAgainRunBtn" class="primaryLaunchBtn compactBtn">New Expedition</button>
+        <button id="returnHubBtn" class="padBtn">Return to Hub</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/japaneseData.js"></script>
+  <script src="engine/audioEngine.js"></script>
+  <script src="engine/srsStore.js"></script>
+  <script src="engine/recognizer.js"></script>
+  <script src="engine/vfxEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
